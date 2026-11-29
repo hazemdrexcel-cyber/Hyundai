@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة هيونداي بوند</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: لوحة تنفيذية هادئة بأسلوب مكتب الرسوم في صحيفة مالية، النتيجة أولاً
+   IDEA: كشف حساب مركز التكلفة كما يُطبع: إيراد مقابل مصروف، شهراً بشهر
+   PICTURE: مخطط شهري كبير للإيراد والمصروف مع خط الصافي، يُنقر لتصفية الشهر
+   COLOUR and TYPE: أبيض، حبر داكن، أزرق بروسي للإيراد/الربح، قرمزي للمصروف/الخسارة؛ IBM Plex Sans Arabic
+   LAYOUT: عنوان النتيجة، مؤشرات، المخطط الرئيسي، البنود والمقارنة، خريطة حرارية، جدول الحسابات */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--panel:light-dark(#f5f6f8,#171b22);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#5b6170,#9aa1ae);--line:light-dark(#dde0e5,#2a303a);--rev:light-dark(#0b4f8a,#5ea3e0);--exp:light-dark(#c1121f,#f0606a);--revs:light-dark(#0b4f8a22,#5ea3e033);--exps:light-dark(#c1121f1f,#f0606a2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Tajawal","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.2vw,48px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.15;margin:0 0 8px;text-wrap:balance;font-weight:700}
+h2{font-size:21px;margin:0 0 4px;font-weight:600}.sub{color:var(--mute);margin:0;font-size:15px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button,.btn,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:0;min-height:44px;padding:0 16px;cursor:pointer}
+.seg button+button{border-inline-start:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select,input,.btn{border:1px solid var(--line);border-radius:10px}input{cursor:text;width:min(280px,100%)}
+:focus-visible{outline:3px solid var(--rev);outline-offset:2px}
+.chip{display:none;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 6px 0 14px;min-height:44px}.chip.on{display:inline-flex}
+.chip button{border:0;background:none;color:var(--mute);font-size:20px;width:34px;height:34px;cursor:pointer;border-radius:50%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:22px}
+.kpi{background:var(--bg);padding:16px 18px}.kpi .l{color:var(--mute);font-size:14px}.kpi .v{font-size:clamp(24px,2.6vw,32px);font-weight:700;line-height:1.2}.kpi .d{font-size:14px;color:var(--mute)}
+.pos{color:var(--rev)}.neg{color:var(--exp)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:360px;margin-top:10px}.fig>svg{direction:ltr;position:absolute;inset:0;width:100%;height:100%;overflow:visible}.fig.s{min-height:220px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:6px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;opacity:0;transition:opacity .12s;z-index:5;min-width:190px}
+.tip b{display:block;font-size:15px}.tip div{display:flex;justify-content:space-between;gap:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;gap:4px;margin-top:12px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent;background:none;font:inherit;color:inherit;text-align:start;min-height:44px}
+.bar:hover{background:var(--panel)}.bar[aria-pressed=true]{border-color:var(--exp);background:var(--exps)}
+.bar .t{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track{height:14px;background:var(--panel);border-radius:4px;overflow:hidden;display:flex}
+.track span{display:block;height:100%}.bar .n{font-size:14px;text-align:end}.bar small{color:var(--mute);display:block;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start}
+th{font-weight:600;color:var(--mute);font-size:14px;white-space:nowrap}td.r,th.r{text-align:end}th[data-k]{cursor:pointer}th[data-k]:hover{color:var(--ink)}
+tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.heat{border-collapse:separate;border-spacing:2px;font-size:13px}.heat td{text-align:center;padding:8px 6px;border:0;border-radius:4px;white-space:nowrap;min-width:76px;font-variant-numeric:tabular-nums}
+.heat th{padding:4px 2px;text-align:center;border:0}.heat th.hy{font-size:15px;font-weight:700;color:var(--ink);border-bottom:2px solid var(--ink)}.heat th.hm{font-size:14px;font-weight:600;color:var(--ink);padding:8px 2px}.heat th.ht{color:var(--ink);font-size:14px}.heat td.tt{font-weight:700;background:var(--panel)}.heat tfoot td{border-top:0}.heat th.c{position:sticky;inset-inline-start:0;background:var(--bg)}.heat td.c{text-align:start;padding-inline:6px;font-size:14px;position:sticky;inset-inline-start:0;background:var(--bg)}
+.scroll{overflow-x:auto}
+.mc{overflow-x:auto;margin-top:14px;direction:ltr;padding-bottom:4px}
+.mg{--ph:290px;position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(49px,1fr));min-width:calc(var(--n) * 49px)}
+.cg{--ph:230px}
+.yr{grid-row:1;text-align:start;padding-inline-start:6px;font-weight:700;font-size:15px;border-bottom:2px solid var(--ink);padding-bottom:4px;margin:0 4px 4px}
+.col{grid-row:2;display:flex;flex-direction:column;background:none;border:0;font:inherit;color:inherit;padding:0 2px;border-radius:8px;cursor:pointer;min-height:44px}
+.col.cc{cursor:default}.col:hover,.col.sel{background:var(--panel)}.col.sel .mo{color:var(--rev)}
+.plot{position:relative;height:var(--ph)}
+.b{position:absolute;bottom:0;width:40%;border-radius:4px 4px 0 0}.b.r{left:8%;background:var(--rev)}.b.e{right:8%;background:var(--exp)}
+.bl{position:absolute;width:56%;text-align:center;font-size:12px;font-weight:700;letter-spacing:-.3px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}.bl.r{left:0;color:var(--rev)}.bl.e{right:0;color:var(--exp)}
+.b.c{left:22%;width:56%;background:var(--rev);opacity:.55;border-radius:4px}.b.c.neg{background:var(--exp)}.b.c.hi{opacity:1}
+.lb{position:absolute;left:-6px;right:-6px;text-align:center;font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lb small{font-size:13px;color:var(--mute);font-weight:600}.cc .lb b{font-weight:600}.cc .lb.tg b{font-weight:800;font-size:14px}
+.mo{text-align:center;font-size:13px;font-weight:600;padding-top:8px;border-top:1.5px solid var(--mute);white-space:nowrap}
+.net{margin:6px auto 6px;font-size:13px;font-weight:700;padding:2px 5px;border-radius:999px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.net.pos{background:var(--revs);color:var(--rev)}.net.neg{background:var(--exps);color:var(--exp)}
+.zr{position:absolute;left:-2px;right:-2px;border-top:1.5px solid var(--mute)}.cc .mo{border-top:1px solid var(--line)}
+.hint{display:none;font-size:13px;color:var(--mute);margin-top:6px}@media(max-width:1000px){.hint{display:block}}
+.sk{position:relative;min-height:500px;direction:ltr}.sk svg{display:block}
+.lk{fill-opacity:.28;transition:fill-opacity .15s}.lk:hover{fill-opacity:.6}.ck{cursor:pointer}
+.sl{position:absolute;direction:rtl;line-height:1.3;font-size:14px}.sl b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sl span{font-size:13px;color:var(--mute);white-space:nowrap}
+.sl.rs{text-align:left}.sl.ls{text-align:right}.sl.ms{text-align:center}.sl.ms b{font-size:15px;font-weight:700}.sl.ck:hover b{text-decoration:underline}
+.ins{margin:10px 0 0;padding-inline-start:20px}.ins li{margin-bottom:8px}
+details{margin-top:14px;color:var(--mute);font-size:15px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink)}
+.cnt{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:no-preference){.track span{transition:width .35s ease}}
+
+/* ===== ثيم مطابق لتقرير الموردين ===== */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#f3f5f9;--ink:#1e293b;--mute:#64748b;--line:#e6e9ef;--panel:#f1f5f9;--rev:#2563eb;--exp:#e11d48;--revs:#dbeafe;--exps:#ffe4e6}
+body{background:#f3f5f9}
+.band{padding:clamp(16px,2.4vw,32px) max(3vw,14px)}
+.hero{border-radius:20px;padding:26px 30px 22px;color:#fff;background:linear-gradient(100deg,#0f5f66 0%,#1e3a8a 48%,#2b2a7a 78%,#312e81 100%);box-shadow:0 10px 30px #1e3a8a33}
+.hero h1{font-size:clamp(24px,2.6vw,32px);font-weight:800;color:#fff;margin:0 0 8px}
+.hero .hs{margin:0;font-size:16px;color:#e2e8f0}.hero .hs b{color:#fff;font-weight:800}.hero .hs i{font-style:normal;color:#94a3b8;margin:0 4px}
+.hero .hf{margin:6px 0 0;font-size:14px;color:#cbd5e1}
+.hero .ctl{margin-top:16px}
+.seg{border:0;gap:8px;flex-wrap:wrap;overflow:visible}
+.seg button,.seg button+button{border:1px solid #ffffff55;border-radius:999px;background:#ffffff1a;color:#fff;font-weight:700;min-height:40px;padding:0 20px}
+.seg button[aria-pressed=true]{background:#14b8a6;border-color:#fff;color:#fff;box-shadow:0 0 0 2px #ffffff40}
+.hero select{background:#fff;color:#1e293b;border:0;border-radius:999px;min-height:40px;font-weight:700;padding:0 16px}
+.hero .chip{background:#fff;color:#1e293b;border:0}.hero .chip button{color:#64748b}
+.kpis{background:none;border:0;gap:12px;border-radius:0;overflow:visible;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+.kpi{background:#fff;border-radius:14px;border-top:4px solid var(--kc,#3b82f6);box-shadow:0 1px 3px #0f172a14;padding:14px 16px}
+.kpi:nth-child(1){--kc:#3b82f6}.kpi:nth-child(2){--kc:#f43f5e}.kpi:nth-child(3){--kc:#14b8a6}.kpi:nth-child(4){--kc:#f59e0b}.kpi:nth-child(5){--kc:#fb923c}.kpi:nth-child(6){--kc:#8b5cf6}
+.kpi .l{font-size:14px;color:#64748b}.kpi .v{font-size:clamp(22px,2.2vw,28px);font-weight:800;color:var(--kc)}.kpi .v.pos{color:#0d9488}.kpi .v.neg{color:#e11d48}.kpi .d{font-size:13px;color:#94a3b8}
+.card{background:#fff;border:0;border-radius:18px;box-shadow:0 1px 3px #0f172a14,0 6px 20px #0f172a0a;padding:20px 22px}
+.card h2{font-size:19px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:11px;height:11px;border-radius:4px;background:var(--dot,#3b82f6);box-shadow:0 0 0 4px color-mix(in srgb,var(--dot,#3b82f6) 22%,transparent);flex:none}
+.sub{color:#94a3b8;font-size:14px}
+.b.r{background:linear-gradient(180deg,#60a5fa,#2563eb)}.b.e{background:linear-gradient(180deg,#fb7185,#e11d48)}
+.b{border-radius:6px 6px 2px 2px}
+.b.c{background:linear-gradient(180deg,#5eead4,#0d9488);opacity:.75;border-radius:6px}.b.c.neg{background:linear-gradient(0deg,#fb7185,#e11d48)}.b.c.hi{opacity:1;box-shadow:0 0 12px #14b8a666}
+.col:hover,.col.sel{background:#eef6ff}.col.sel .mo{color:#2563eb}
+.mo{color:#475569;font-weight:700;border-top-color:#cbd5e1}
+.net.pos{background:#ccfbf1;color:#0f766e}.net.neg{background:#ffe4e6;color:#e11d48}
+.bl.r{color:#1d4ed8}.bl.e{color:#be123c}
+.yr{border-bottom-color:#1e3a8a;color:#1e3a8a}
+.track{height:12px;border-radius:999px;background:#f1f5f9}.track span{border-radius:999px;background:linear-gradient(270deg,#fb7185,#e11d48)!important}
+.bar[aria-pressed=true]{border-color:#fda4af;background:#fff1f2}
+.pos{color:#0d9488}.neg{color:#e11d48}
+table th{color:#64748b}tfoot td{border-top-color:#1e3a8a}
+.heat th.hy{color:#1e3a8a;border-bottom-color:#1e3a8a}
+input{border-radius:999px;background:#f8fafc}
+.tip{background:#0f172a;color:#fff}
+
+.hero .hf2{margin:8px 0 0;font-size:13px;color:#99f6e4}
+.flt{display:flex;flex-wrap:wrap;gap:8px}.flt .chip{min-height:40px;font-size:14px;font-weight:700}
+.clr{border:1px solid #ffffff88;background:#e11d48;color:#fff;border-radius:999px;min-height:40px;padding:0 16px;font:inherit;font-weight:700;cursor:pointer}
+[data-yy]{cursor:pointer}.yr[data-yy]:hover,.yr.on{background:#eef2ff;border-radius:6px 6px 0 0}
+.col.cc{cursor:pointer}.heat td[data-t],.heat td.c,.heat th[data-t]{cursor:pointer}.heat td[data-t]:hover{outline:2px solid #1e3a8a}.heat td.c:hover{color:#2563eb}
+.heat th.hm.on{color:#2563eb;text-decoration:underline}
+tr.ar{cursor:pointer}tr.ar:hover td{background:#f8fafc}tr.ar.sel td{background:#eef6ff;font-weight:700}
+.sl.ms{cursor:pointer}th.yh:hover{color:#2563eb}
+.back{margin-top:10px;border:0;background:#1e3a8a;color:#fff;border-radius:999px;min-height:40px;padding:0 18px;font:inherit;font-weight:700;cursor:pointer}.sl.on b{color:#e11d48}.sl.rs.ck:hover b{text-decoration:underline}
+.sl.ls b{white-space:normal}
+.mg.has .col:not(.sel) .plot,.mg.has .col:not(.sel) .net{opacity:.25;filter:saturate(.5)}.mg.has .col:not(.sel) .mo{color:#94a3b8}
+.mg.has .col.sel{background:#dbeafe;box-shadow:inset 0 0 0 2px #2563eb}.mg.has .col.sel .mo{color:#1d4ed8;font-weight:800}.mg.has .col.sel .bl{font-size:13px}
+.col{transition:background .15s}.mg .plot{transition:opacity .2s}
+tr.rr{cursor:pointer}tr.rr:hover td{background:#f8fafc}tr.rr.sel td{background:#eef6ff;font-weight:700}
+@keyframes fin{from{opacity:0}to{opacity:1}}.fin{animation:fin .45s ease both}
+.sk .sl{transition:color .2s}.lk{transition:fill-opacity .25s}
+.sk svg rect.ck{cursor:pointer;transition:opacity .2s}.sk svg rect.ck:hover{opacity:.8}
+@media(prefers-reduced-motion:reduce){.fin{animation:none}}
+.lk.def{fill-opacity:.85}.lk.def:hover{fill-opacity:1}
+.fbar{position:fixed;top:10px;left:50%;width:min(1240px,calc(100% - 24px));transform:translate(-50%,-140%);opacity:0;z-index:50;padding:10px 16px;border-radius:16px;box-shadow:0 12px 30px #0f172a40;transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .25s;pointer-events:none}
+.fbar.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.fbar .ctl{margin-top:0;gap:8px}
+.fbar .seg button,.fbar select,.fbar .chip,.fbar .clr{min-height:36px;font-size:14px}
+@media(max-width:700px){.fbar .ctl{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.fbar .ctl>*{flex:none}.fbar .seg{flex-wrap:nowrap}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<div class="hero">
+<h1 id="ttl">تحليل المصروفات والإيرادات: مشروعا هيونداي بوند وأعمال الأسفلت</h1>
+<p class="hs">من 1-1-2025 إلى 29-11-2026 <i>▪</i> مصدر البيانات: <b>الأستاذ / محمد عبد العزيز</b> <i>▪</i> إعداد التقرير: <b>حازم حسن</b></p>
+<p class="hf2">انقر على أي عمود أو شهر أو بند أو خلية أو حساب في أي رسم لتصفية اللوحة كلها، وانقر عليه مرة أخرى لإلغاء التصفية.</p>
+<div id="ctlph"><div class="ctl" id="ctl">
+<div class="seg" role="group" aria-label="المشروع" id="pj"><button data-p="all" aria-pressed="true">كل المشاريع</button><button data-p="hb" aria-pressed="false">هيونداي بوند</button><button data-p="as" aria-pressed="false">أعمال الأسفلت</button></div>
+<div class="seg" role="group" aria-label="السنة" id="yr"><button data-y="all" aria-pressed="true">الفترة كاملة</button><button data-y="2025" aria-pressed="false">2025</button><button data-y="2026" aria-pressed="false">2026</button></div>
+<select id="cat" aria-label="وصف الحساب"><option value="">كل أوصاف الحسابات</option></select>
+<div class="flt" id="flt"></div>
+</div></div>
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="hero fbar" id="fbar" aria-hidden="true"></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+<div class="card" id="c1" style="position:relative;--dot:#3b82f6">
+<h2>الإيرادات مقابل المصروفات شهرياً</h2>
+<p class="sub">بالمليون ريال · انقر على أي شهر لعرض تفاصيله في البنود والجدول</p>
+<div class="legend"><span><i style="background:var(--rev)"></i>الإيرادات (الرقم الأزرق)</span><span><i style="background:var(--exp)"></i>المصروفات (الرقم الأحمر) <span id="lgc"></span></span><span><i style="background:var(--panel);border:1px solid var(--line)"></i>الشارة تحت كل شهر = الصافي</span></div>
+<p class="hint">اسحب أفقياً لعرض باقي الشهور</p><div class="mc"><div class="mg" id="m1"></div></div><div class="tip" id="tip"></div>
+</div>
+<div class="card" style="margin-top:18px;--dot:#14b8a6">
+<h2>الصافي التراكمي</h2><p class="sub" id="cumsub"></p>
+<div class="mc"><div class="mg cg" id="m2"></div></div>
+</div>
+
+<div class="card" style="margin-top:18px;--dot:#8b5cf6">
+<h2>مسار الإيرادات: إلى أين تذهب كل ريال؟</h2><p class="sub" id="sksub"></p>
+<div class="legend"><span><i style="background:var(--rev)"></i>إيرادات وصافي ربح</span><span><i style="background:var(--exp)"></i>مصروفات وعجز</span><span><i style="background:var(--mute)"></i>تسويات وعكس قيود</span></div>
+<div class="scroll" style="margin-top:8px"><div class="sk" id="sk"></div></div>
+</div>
+
+<div class="grid2">
+<div class="card" style="--dot:#f43f5e"><h2>المصروفات حسب وصف الحساب</h2><p class="sub" id="barsub"></p><div class="bars" id="bars"></div></div>
+<div class="card" style="--dot:#f59e0b"><h2>مقارنة السنتين</h2><p class="sub">متوسط الشهر محسوب على الأشهر التي فيها حركة فقط · 2026 حتى نوفمبر</p>
+<div class="scroll"><table id="yt"></table></div>
+<h2 style="margin-top:20px">أهم الملاحظات</h2><ul class="ins" id="ins"></ul></div>
+</div>
+
+<div class="card" style="margin-top:18px;--dot:#ef4444">
+<h2>خريطة المصروفات: وصف الحساب × الشهر</h2><p class="sub">القيم بالريال · كلما اشتد اللون زاد المصروف · مرّر المؤشر على الخلية لرؤية التفاصيل</p>
+<div class="scroll" style="margin-top:10px"><table class="heat" id="heat"></table></div>
+</div>
+
+<div class="card" style="margin-top:18px;--dot:#0ea5e9">
+<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:end">
+<div><h2>تفاصيل الحسابات</h2><p class="sub" id="tsub"></p></div>
+<input id="q" type="search" placeholder="ابحث باسم الحساب أو رقمه" aria-label="بحث">
+</div>
+<div class="scroll" style="margin-top:10px"><table class="stack" id="tb"></table></div>
+<h2 style="margin-top:22px">حسابات الإيرادات</h2>
+<div class="scroll"><table class="stack" id="rt"></table></div>
+</div>
+</div></section>
+
+<script>
+{
+const D0={"exp":[{"p":"hb","y":2025,"c":"رواتب","code":"510101201001","n":"الراتب الاساسي","m":[0.0,0.0,0.0,18551.0,76133.0,75265.0,82082.0,122060.0,104120.3,115444.0,108327.0,214805.0]},{"p":"hb","y":2025,"c":"رواتب","code":"510101201002","n":"بدل مواصلات","m":[0.0,0.0,0.0,0.0,3150.0,3150.0,3150.0,5573.0,2623.0,2550.0,3014.0,9668.0]},{"p":"hb","y":2025,"c":"رواتب","code":"510101201003","n":"بدل اعاشة","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,300.0,300.0,300.0,820.0,300.0]},{"p":"hb","y":2025,"c":"رواتب","code":"510101201004","n":"بدل سكن","m":[0.0,0.0,0.0,0.0,10795.0,10795.0,12262.0,23311.33,13878.0,12719.96,14725.0,36725.0]},{"p":"hb","y":2025,"c":"رواتب","code":"510101201006","n":"بدلات اخرى","m":[0.0,0.0,0.0,4466.0,11497.0,11215.0,12136.0,11841.0,12604.0,11261.0,10745.0,27825.0]},{"p":"hb","y":2025,"c":"رواتب","code":"510101201007","n":"بدل اضافي مقطوع","m":[0.0,0.0,0.0,4870.0,18218.0,17662.0,20133.0,21145.0,16837.0,14823.0,16674.0,38409.0]},{"p":"hb","y":2025,"c":"رواتب","code":"510101201012","n":"حوافز ومكافأة","m":[0.0,0.0,0.0,0.0,3721.0,2418.0,167.0,25150.0,9556.0,6593.0,85621.0,20496.7]},{"p":"hb","y":2025,"c":"عماله خارجيه","code":"510101201013","n":"ايجار عماله خارجية","m":[0.0,0.0,0.0,0.0,0.0,0.0,3000.0,0.0,0.0,0.0,0.0,20800.0]},{"p":"hb","y":2025,"c":"مستحقات موظفين","code":"510101201014","n":"تذاكر سفر","m":[0.0,0.0,0.0,0.0,-500.01,0.0,0.0,-883.35,-2779.22,-3318.77,0.0,-1807.44]},{"p":"hb","y":2025,"c":"مستحقات موظفين","code":"510101201015","n":"بدل اجازة","m":[0.0,0.0,0.0,2110.89,6987.13,5412.3,11100.97,9506.78,10468.86,10810.06,8987.25,32135.89]},{"p":"hb","y":2025,"c":"مستحقات موظفين","code":"510101201016","n":"مكافأة نهاية الخدمة","m":[0.0,0.0,0.0,1845.0,3363.0,5020.0,11148.0,8578.0,8429.0,12977.0,6810.0,22806.0]},{"p":"hb","y":2025,"c":"اقامات + تامين + تاشيرات","code":"510101201017","n":"مصاريف عمل","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,213.04,0.0,0.0,0.0,0.0]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101202001","n":"اعمال شبك","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,391483.25]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101202002","n":"مواد واعمال كهرباء","m":[0.0,0.0,0.0,0.0,151.52,650.0,0.0,0.0,0.0,0.0,123533.6,412.18]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101202007","n":"خرسانات وتجهيزات","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,105000.0,0.0,0.0,0.0,0.0]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101202008","n":"مواد بناء واعمال سباكة","m":[0.0,0.0,0.0,0.0,256.52,0.0,0.0,10.0,23463.8,8701.23,27235.06,42284.38]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101202009","n":"تحاليل ومختبرات جودة","m":[0.0,0.0,0.0,0.0,0.0,0.0,49790.6,393732.25,15473.63,1017090.32,168838.45,521699.02]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101202010","n":"اعمال قشط وصيانة اسفلت","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,41700.0,-7500.0,0.0,0.0,0.0]},{"p":"hb","y":2025,"c":"عماله خارجيه","code":"510101202015","n":"اعمال مصنعية عمالة خارجية","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,18602.46,4597.02,347778.5]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101202021","n":"اعمال بيوت جاهزة","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,135000.0]},{"p":"hb","y":2025,"c":"ديزل","code":"510101203001","n":"مصروف ديزل وارد للموقع","m":[0.0,0.0,14350.36,149536.2,166793.05,102600.07,127602.34,0.0,0.0,299142.72,274958.46,191195.02]},{"p":"hb","y":2025,"c":"ايجار معدات","code":"510101204001","n":"ايجار سيارات وسيط","m":[0.0,0.0,3092.24,8494.4,18669.2,12987.48,8064.05,10259.5,29462.8,21790.3,22501.7,35874.42]},{"p":"hb","y":2025,"c":"ايجار معدات","code":"510101204002","n":"ايجار الات ومعدات وسيط","m":[0.0,0.0,168077.95,568232.66,678180.07,433794.93,389974.76,517938.96,697505.05,847427.57,924237.54,861885.1]},{"p":"hb","y":2025,"c":"اقامات + تامين + تاشيرات","code":"510101205005","n":"اصدار اقامات","m":[0.0,0.0,0.0,0.0,163.0,326.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"p":"hb","y":2025,"c":"اقامات + تامين + تاشيرات","code":"510101205006","n":"تجديد اقامات","m":[0.0,0.0,0.0,0.0,1623.0,1623.0,1140.0,1626.0,815.0,650.0,2399.0,976.0]},{"p":"hb","y":2025,"c":"اقامات + تامين + تاشيرات","code":"510101205007","n":"تاشيرات خروج وعودة","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,300.0]},{"p":"hb","y":2025,"c":"اقامات + تامين + تاشيرات","code":"510101205008","n":"نقل كفالة","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2000.0,0.0]},{"p":"hb","y":2025,"c":"اقامات + تامين + تاشيرات","code":"510101205019","n":"رسوم ورخص العمل","m":[0.0,0.0,0.0,0.0,26675.0,24250.0,16975.0,24250.0,12125.0,12125.0,31525.0,27323.0]},{"p":"hb","y":2025,"c":"اقامات + تامين + تاشيرات","code":"510101205020","n":"غرامات ومخالفات مشاريع","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,39003.3,0.0,0.0]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101206004","n":"صيانة واصلاح سيارات","m":[0.0,0.0,0.0,21.74,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"p":"hb","y":2025,"c":"ديزل","code":"510101207001","n":"محروقات","m":[0.0,0.0,0.0,160.0,269.56,637.28,794.83,0.0,0.0,0.0,8.7,200.43]},{"p":"hb","y":2025,"c":"اعاشه","code":"510101208001","n":"الاعاشة","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,6800.57,56085.65,11603.32,21963.15,37236.36]},{"p":"hb","y":2025,"c":"اعاشه","code":"510101208002","n":"ضيافة","m":[0.0,0.0,0.0,529.54,0.0,0.0,120.0,172.9,0.0,0.0,1596.56,3410.31]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101209001","n":"مسحوبات بحص","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,36902.42]},{"p":"hb","y":2025,"c":"اقامات + تامين + تاشيرات","code":"510101210001","n":"تامين طبي","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,1719.36,0.0,0.0,2198.12,3462.49]},{"p":"hb","y":2025,"c":"ايجار معدات","code":"510101212001","n":"اجرة نقل وشحن وتفريغ وسيط","m":[0.0,0.0,0.0,55000.05,15200.0,24100.0,15461.67,39600.0,63525.0,40100.0,159365.0,29295.0]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101213001","n":"امن وسلامة","m":[0.0,0.0,693.0,334.78,195.65,820.88,6460.02,1006.1,0.0,7020.0,3142.75,6952.36]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101213002","n":"شهادات فحص ومعاينة","m":[0.0,0.0,950.0,0.0,1510.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"p":"hb","y":2025,"c":"اعاشه","code":"510101214001","n":"مياه","m":[0.0,0.0,0.0,0.0,320.0,6720.0,0.0,0.0,0.0,3008.0,400.0,950.0]},{"p":"hb","y":2025,"c":"بريد وهاتف","code":"510101214004","n":"اشتراك انترنت","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1149.96,0.0]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101217002","n":"استشارات الاعمال","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3500.0,0.0]},{"p":"hb","y":2025,"c":"تدريب عاملين","code":"510101217004","n":"تدريب عاملين","m":[0.0,0.0,0.0,0.0,0.0,2800.0,1600.0,0.0,0.0,0.0,0.0,29750.0]},{"p":"hb","y":2025,"c":"اقامات + تامين + تاشيرات","code":"510101217006","n":"علاج العاملين","m":[0.0,0.0,0.0,175.0,0.0,0.0,540.0,540.0,0.0,0.0,60.0,720.0]},{"p":"hb","y":2025,"c":"اقامات + تامين + تاشيرات","code":"510101217009","n":"مطبوعات وادوات كتابية","m":[0.0,0.0,0.0,80.48,722.64,0.0,0.0,1310.44,0.0,0.0,116.0,2302.78]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101217011","n":"مصروفات مواد مستهلكة","m":[0.0,0.0,0.0,383.91,0.0,12.16,119.57,102.61,0.0,0.0,4178.68,4611.23]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101217016","n":"مصاريف متنوعة","m":[0.0,0.0,0.0,0.0,0.0,0.0,3820.0,9300.0,0.0,15600.0,3600.0,799594.41]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101217017","n":"تكلفة فروقات مخزنية","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-9192.0]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"510101217018","n":"فروقات جرد المستودعات","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,8352.0]},{"p":"hb","y":2025,"c":"اقامات + تامين + تاشيرات","code":"520101202004","n":"تاشيرات خروج وعودة","m":[0.0,0.0,0.0,0.0,-200.0,0.0,-200.0,0.0,0.0,-200.0,-300.0,-600.0]},{"p":"hb","y":2025,"c":"اقامات + تامين + تاشيرات","code":"520101202007","n":"رسوم رخص عمل","m":[0.0,0.0,0.0,0.0,0.0,2425.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"p":"hb","y":2025,"c":"مستحقات موظفين","code":"520101202009","n":"تذاكر سفر","m":[0.0,0.0,0.0,1000.0,2841.74,3000.0,4470.91,3100.08,3145.83,3143.14,3320.83,7537.0]},{"p":"hb","y":2025,"c":"اخرى","code":"530101201005","n":"مصاريف اهلاك اجهزة كهربائية وحاسب الي","m":[0.0,0.0,0.0,0.0,4.14,5.14,5.14,5.14,5.14,5.14,5.14,5.14]},{"p":"hb","y":2025,"c":"مواد للمشاريع","code":"570101201001","n":"توزيع مصاريف شركات شقيقة","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1012900.91]},{"p":"hb","y":2026,"c":"رواتب","code":"510101201001","n":"الراتب الاساسي","m":[210186.0,140580.0,195803.0,216236.0,202728.0,240095.0,216354.0,206624.0,224519.0,217903.0,0.0,0]},{"p":"hb","y":2026,"c":"رواتب","code":"510101201002","n":"بدل مواصلات","m":[4685.0,3830.0,4259.0,3742.0,3392.0,4281.0,4573.0,4873.0,4873.0,4873.0,0.0,0]},{"p":"hb","y":2026,"c":"رواتب","code":"510101201003","n":"بدل اعاشة","m":[810.0,505.65,600.0,600.0,1060.0,1600.0,600.0,1200.0,600.0,600.0,0.0,0]},{"p":"hb","y":2026,"c":"رواتب","code":"510101201004","n":"بدل سكن","m":[23141.67,19881.0,25910.0,19660.0,23635.0,25507.0,25205.33,25289.0,25522.0,23979.0,0.0,0]},{"p":"hb","y":2026,"c":"رواتب","code":"510101201006","n":"بدلات اخرى","m":[27856.0,26037.0,25354.0,26978.0,25888.0,23959.0,24778.0,26167.0,26207.0,26017.0,0.0,0]},{"p":"hb","y":2026,"c":"رواتب","code":"510101201007","n":"بدل اضافي مقطوع","m":[38302.0,38152.0,38003.0,38176.0,36127.0,32594.0,35743.0,36440.0,39203.0,35660.0,0.0,0]},{"p":"hb","y":2026,"c":"رواتب","code":"510101201012","n":"حوافز ومكافأة","m":[29902.4,71821.0,17840.0,155.0,14527.0,14818.5,8606.0,31772.0,10020.0,10099.81,0.0,0]},{"p":"hb","y":2026,"c":"عماله خارجيه","code":"510101201013","n":"ايجار عماله خارجية","m":[0.0,0.0,60212.63,135790.0,85219.82,90107.0,64250.0,68227.0,329472.45,456489.33,37375.0,0]},{"p":"hb","y":2026,"c":"مستحقات موظفين","code":"510101201014","n":"تذاكر سفر","m":[-3822.94,-2170.89,-2605.82,-11043.77,-5816.77,-5066.77,-8741.41,0.0,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"مستحقات موظفين","code":"510101201015","n":"بدل اجازة","m":[22718.97,16969.11,464.48,18132.82,13872.0,16416.88,19506.16,18368.82,20099.76,0.0,0.0,0]},{"p":"hb","y":2026,"c":"مستحقات موظفين","code":"510101201016","n":"مكافأة نهاية الخدمة","m":[4192.0,12629.0,6741.0,1615.0,16092.0,13578.0,16611.0,16505.0,16760.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"مواد للمشاريع","code":"510101202001","n":"اعمال شبك","m":[248946.38,0.0,0.0,0.0,0.0,178265.57,0.0,0.0,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"مواد للمشاريع","code":"510101202002","n":"مواد واعمال كهرباء","m":[2152.62,2178.52,312628.0,1279.67,0.0,3003.47,2222.0,19007.77,0.0,16000.0,0.0,0]},{"p":"hb","y":2026,"c":"مواد للمشاريع","code":"510101202004","n":"اعمال دهانات","m":[0.0,0.0,0.0,0.0,0.0,39357.9,26637.8,0.0,23797.8,22882.5,0.0,0]},{"p":"hb","y":2026,"c":"مواد للمشاريع","code":"510101202005","n":"عيون قطط","m":[0.0,0.0,0.0,1202.5,0.0,647.5,0.0,0.0,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"مواد للمشاريع","code":"510101202007","n":"خرسانات وتجهيزات","m":[132085.05,0.0,0.0,0.0,5500.0,63303.08,39684.54,0.0,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"مواد للمشاريع","code":"510101202008","n":"مواد بناء واعمال سباكة","m":[18704.82,29009.36,810880.0,4251.52,2702.84,70551.19,94244.24,10668.88,1488.28,2380.0,22921.76,0]},{"p":"hb","y":2026,"c":"مواد للمشاريع","code":"510101202009","n":"تحاليل ومختبرات جودة","m":[0.0,250.0,391019.83,387763.51,32489.0,35159.48,52295.22,0.0,3500.0,121659.0,0.0,0]},{"p":"hb","y":2026,"c":"مواد للمشاريع","code":"510101202010","n":"اعمال قشط وصيانة اسفلت","m":[0.0,0.0,0.0,0.0,0.0,0.0,248995.0,0.0,41600.02,0.0,0.0,0]},{"p":"hb","y":2026,"c":"عماله خارجيه","code":"510101202015","n":"اعمال مصنعية عمالة خارجية","m":[13440.0,95851.96,281540.0,13600.0,27287.4,117684.1,22001.2,37053.9,86913.7,145139.56,157248.0,0]},{"p":"hb","y":2026,"c":"مواد للمشاريع","code":"510101202023","n":"اعمال حفر وردم طرق","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,37575.0,0.0,0]},{"p":"hb","y":2026,"c":"مواد للمشاريع","code":"510101202024","n":"اختبارات دهانات ولحامات اخرى","m":[0.0,0.0,1400.0,0.0,0.0,0.0,0.0,0.0,0.0,700.0,0.0,0]},{"p":"hb","y":2026,"c":"ديزل","code":"510101203001","n":"مصروف ديزل وارد للموقع","m":[184614.04,191229.09,208674.35,242323.53,304044.83,15739.13,175219.22,162691.45,182740.43,147875.42,0.0,0]},{"p":"hb","y":2026,"c":"ايجار معدات","code":"510101204001","n":"ايجار سيارات وسيط","m":[38882.0,30057.16,25932.28,62464.06,55162.3,100139.96,33154.8,59186.8,0.0,7001.8,0.0,0]},{"p":"hb","y":2026,"c":"ايجار معدات","code":"510101204002","n":"ايجار الات ومعدات وسيط","m":[761751.55,665356.62,666594.89,774736.96,623894.87,675487.59,605341.18,629711.65,715425.75,800294.99,0.0,0]},{"p":"hb","y":2026,"c":"ايجار معدات","code":"510101204004","n":"ايجار معدات خارجية","m":[0.0,0.0,0.0,0.0,2698.78,26295.26,6813.54,23164.57,10795.13,33959.7,0.0,0]},{"p":"hb","y":2026,"c":"اقامات + تامين + تاشيرات","code":"510101205006","n":"تجديد اقامات","m":[651.0,17806.0,57965.0,47244.0,59473.0,23292.0,23292.0,2425.0,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"اقامات + تامين + تاشيرات","code":"510101205007","n":"تاشيرات خروج وعودة","m":[0.0,800.0,0.0,300.0,0.0,300.0,0.0,0.0,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"اقامات + تامين + تاشيرات","code":"510101205008","n":"نقل كفالة","m":[18000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"اقامات + تامين + تاشيرات","code":"510101205019","n":"رسوم ورخص العمل","m":[21825.0,29100.0,0.0,0.0,0.0,2400.0,0.0,0.0,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"ديزل","code":"510101207001","n":"محروقات","m":[156.55,301.33,0.0,0.0,0.0,950.82,730.1,553.04,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"اعاشه","code":"510101208001","n":"الاعاشة","m":[38781.99,38.27,79296.95,35850.66,7550.58,89058.42,76469.25,45905.91,52320.87,98751.59,0.0,0]},{"p":"hb","y":2026,"c":"اعاشه","code":"510101208002","n":"ضيافة","m":[3418.14,2379.65,0.0,607.35,0.0,9699.97,1196.72,962.82,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"مواد للمشاريع","code":"510101209001","n":"مسحوبات بحص","m":[0.0,68121.4,0.0,0.0,-4.4,25351.98,0.0,0.0,26867.61,0.0,0.0,0]},{"p":"hb","y":2026,"c":"اقامات + تامين + تاشيرات","code":"510101210001","n":"تامين طبي","m":[3462.49,3462.49,3462.49,3462.49,3462.49,3462.49,3462.49,3462.49,3462.49,3462.49,0.0,0]},{"p":"hb","y":2026,"c":"ايجار معدات","code":"510101212001","n":"اجرة نقل وشحن وتفريغ وسيط","m":[49799.91,131669.34,50673.34,25800.0,24199.5,0.0,90617.69,53234.3,175883.73,0.0,0.0,0]},{"p":"hb","y":2026,"c":"ايجار معدات","code":"510101212002","n":"اجرة نقل وشحن وتفريغ خارجي","m":[0.0,0.0,0.0,0.0,0.0,0.0,200.78,0.0,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"مواد للمشاريع","code":"510101213001","n":"امن وسلامة","m":[1945.95,6336.97,0.0,135.0,0.0,12539.38,1384.77,1337.94,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"اعاشه","code":"510101214001","n":"مياه","m":[641.74,636.52,0.0,0.0,0.0,4770.86,11565.24,10503.8,0.0,7147.83,0.0,0]},{"p":"hb","y":2026,"c":"بريد وهاتف","code":"510101214003","n":"هاتف وجوالات وفاكس","m":[0.0,100.0,0.0,0.0,0.0,605.0,510.0,100.0,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"بريد وهاتف","code":"510101214004","n":"اشتراك انترنت","m":[1149.96,0.0,0.0,0.0,0.0,391.0,0.0,0.0,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"بريد وهاتف","code":"510101216001","n":"ايجارات عقارية","m":[0.0,0.0,0.0,0.0,0.0,0.0,243.48,0.0,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"تدريب عاملين","code":"510101217004","n":"تدريب عاملين","m":[0.0,1000.0,0.0,10150.0,0.0,0.0,800.0,0.0,3465.0,20175.05,0.0,0]},{"p":"hb","y":2026,"c":"اقامات + تامين + تاشيرات","code":"510101217006","n":"علاج العاملين","m":[60.0,0.0,0.0,0.0,0.0,420.0,0.0,0.0,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"اقامات + تامين + تاشيرات","code":"510101217009","n":"مطبوعات وادوات كتابية","m":[3334.0,120.0,0.0,0.0,0.0,4384.8,983.66,1250.31,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"مواد للمشاريع","code":"510101217011","n":"مصروفات مواد مستهلكة","m":[3278.27,1725.91,0.0,1076.05,0.0,15167.92,20286.43,4124.95,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"مواد للمشاريع","code":"510101217016","n":"مصاريف متنوعة","m":[48703.0,123092.0,19465.0,46546.0,101009.0,755934.51,1946431.78,187457.78,156263.22,4600.0,139253.33,0]},{"p":"hb","y":2026,"c":"ايجار معدات","code":"510101217019","n":"ايجار عدد وادوات","m":[594.0,55.0,0.0,0.0,0.0,187.0,1364.0,0.0,0.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"اقامات + تامين + تاشيرات","code":"520101202004","n":"تاشيرات خروج وعودة","m":[-1000.0,0.0,-1000.0,-600.0,0.0,0.0,-200.0,0.0,0.0,-500.0,0.0,0]},{"p":"hb","y":2026,"c":"مستحقات موظفين","code":"520101202009","n":"تذاكر سفر","m":[7414.73,6825.15,7879.32,7008.33,7100.11,6437.5,6156.34,6845.94,6625.0,0.0,0.0,0]},{"p":"hb","y":2026,"c":"اقامات + تامين + تاشيرات","code":"520101206006","n":"رسوم اصدار رخص قيادة","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1500.0,4725.0,0.0,0]},{"p":"hb","y":2026,"c":"عمول","code":"520101210001","n":"عمولات بنكية","m":[0.0,0.0,0.0,0.0,2345.5,0.0,0.0,0.0,0.0,15936.33,0.0,0]},{"p":"hb","y":2026,"c":"اقامات + تامين + تاشيرات","code":"520101211002","n":"مصاريف وغرامات قضائية","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,60000.0,0.0,0]},{"p":"hb","y":2026,"c":"اخرى","code":"530101201005","n":"مصاريف اهلاك اجهزة كهربائية وحاسب الي","m":[5.14,5.14,5.14,5.14,5.14,5.14,5.14,5.14,5.14,0.0,0.0,0]},{"p":"as","y":2026,"c":"مستحقات موظفين","code":"510101201015","n":"بدل اجازة","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,-11575.59,0.0,0.0,0.0,0.0]},{"p":"as","y":2026,"c":"مستحقات موظفين","code":"510101201016","n":"مكافأة نهاية الخدمة","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,-6358.0,0.0,0.0,0.0,0.0]},{"p":"as","y":2025,"c":"مواد للمشاريع","code":"510101202010","n":"اعمال قشط وصيانة اسفلت","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,61250.0,94850.0]},{"p":"as","y":2026,"c":"مواد للمشاريع","code":"510101202010","n":"اعمال قشط وصيانة اسفلت","m":[10500.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"p":"as","y":2025,"c":"مواد للمشاريع","code":"510101202020","n":"تكاليف مسحوبات مشاريع اسفلت","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,338100.0,0.0,467250.0,1643250.0]},{"p":"as","y":2026,"c":"مواد للمشاريع","code":"510101202020","n":"تكاليف مسحوبات مشاريع اسفلت","m":[252000.0,0.0,0.0,0.0,0.0,0.0,0.0,298410.0,0.0,0.0,0.0,0.0]},{"p":"as","y":2025,"c":"ديزل","code":"510101203001","n":"مصروف ديزل وارد للموقع","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,32580.0]},{"p":"as","y":2025,"c":"اقامات + تامين + تاشيرات","code":"510101205006","n":"تجديد اقامات","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,162.0,0.0,0.0,0.0,0.0]},{"p":"as","y":2026,"c":"اقامات + تامين + تاشيرات","code":"510101205006","n":"تجديد اقامات","m":[938.0,0.0,0.0,0.0,0.0,0.0,163.0,15528.0,5000.0,0.0,0.0,0.0]},{"p":"as","y":2026,"c":"اقامات + تامين + تاشيرات","code":"510101205007","n":"تاشيرات خروج وعودة","m":[0.0,0.0,0.0,400.0,200.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"p":"as","y":2025,"c":"اقامات + تامين + تاشيرات","code":"510101205019","n":"رسوم ورخص العمل","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,2425.0,0.0,0.0,0.0,0.0]},{"p":"as","y":2025,"c":"ايجار معدات","code":"510101212001","n":"اجرة نقل وشحن وتفريغ وسيط","m":[0.0,0.0,0.0,0.0,0.0,0.0,12000.0,37768.0,0.0,0.0,0.0,0.0]},{"p":"as","y":2025,"c":"مواد للمشاريع","code":"570101201001","n":"توزيع مصاريف شركات شقيقة","m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,253225.23]}],"rev":[{"p":"hb","y":2025,"c":"ايرادات","code":"410101204001","n":"ايرادات مشاريع من الباطن","m":[-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,822686.0,2304438.09,1931992.5,2050232.42,2530707.0,1467868.0]},{"p":"hb","y":2026,"c":"ايرادات","code":"410101204001","n":"ايرادات مشاريع من الباطن","m":[2475373.0,1829057.0,1507941.0,4611006.0,922792.0,536921.0,627734.0,3898354.0,1726703.0,942010.0,937760.0,0]},{"p":"as","y":2025,"c":"ايرادات","code":"410101204001","n":"ايرادات مشاريع من الباطن","m":[-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,3469663.0]},{"p":"as","y":2026,"c":"ايرادات","code":"410101204001","n":"ايرادات مشاريع من الباطن","m":[-0.0,539380.0,-0.0,-0.0,-0.0,-0.0,494637.0,301193.0,-0.0,-0.0,-0.0,-0.0]}]};const D={exp:[],rev:[]};const PN={hb:'هيونداي بوند',as:'أعمال الأسفلت'};
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const TL=[];for(const y of [2025,2026])for(let i=0;i<12;i++){if(y===2026&&i===11)break;TL.push({y,i,l:MN[i]+' '+y,s:MN[i].slice(0,3)+' '+String(y).slice(2)})}
+const tIdx=(y,i)=>(y-2025)*12+i;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const fmN=v=>(v/1e6).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});const fm=v=>`<span class="num">${fmN(v)}</span> مليون`;
+const sv=v=>v===0?'0':(v/1e6).toFixed(1);
+const N=v=>`<span class="num">${esc(v)}</span>`;
+const series=a=>{const r=Array(TL.length).fill(0);a.m.forEach((v,i)=>{const t=tIdx(a.y,i);if(t<TL.length)r[t]=v});return r};
+D0.exp.forEach(a=>a.t=series(a));D0.rev.forEach(a=>a.t=series(a));
+let cats=[];
+const S={nf:'',p:'all',y:'all',cat:'',acc:'',rv:'',m:null,q:'',sk:'v',sd:-1};
+const $=id=>document.getElementById(id);
+function applyP(){const f=a=>S.p==='all'||a.p===S.p;D.exp=D0.exp.filter(f);D.rev=D0.rev.filter(f);cats=[...new Set(D.exp.map(a=>a.c))];
+if(S.cat&&!cats.includes(S.cat))S.cat='';if(S.acc&&!D.exp.some(a=>a.code===S.acc))S.acc='';if(S.rv&&!D.rev.some(a=>a.code===S.rv))S.rv='';
+$('cat').innerHTML='<option value="">كل أوصاف الحسابات</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');$('cat').value=S.cat;
+$('ttl').textContent='تحليل المصروفات والإيرادات: '+(S.p==='all'?'مشروعا هيونداي بوند وأعمال الأسفلت':'مشروع '+PN[S.p]);
+document.querySelectorAll('#pj button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.p))}
+const range=()=>TL.map((_,i)=>i).filter(i=>(S.y==='all'||TL[i].y==+S.y)&&(!S.nf||(S.nf==='loss'?revAt(i)-expBy(i)<0:revAt(i)-expBy(i)>0)));
+const pick=()=>S.m!==null?[S.m]:range();
+const sum=(arr,idx)=>idx.reduce((s,i)=>s+arr.reduce((a,x)=>a+x.t[i],0),0);
+const expBy=(i,cat)=>D.exp.reduce((s,a)=>s+(!cat||a.c===cat?a.t[i]:0),0);
+const accOf=c=>D.exp.find(a=>a.code===c);
+const expSel=i=>S.acc?D.exp.reduce((s,a)=>s+(a.code===S.acc?a.t[i]:0),0):expBy(i,S.cat);
+const selLbl=()=>S.acc?accOf(S.acc).n:S.cat;
+const setCat=c=>{S.cat=S.cat===c&&!S.acc?'':c;S.acc='';$('cat').value=S.cat;all()};
+const setM=t=>{S.m=S.m===t?null:t;all()};
+const setY=y=>{S.y=S.y===String(y)?'all':String(y);all()};
+const bindY=r=>r.querySelectorAll('[data-yy]').forEach(e=>e.onclick=()=>setY(e.dataset.yy));
+const revAt=i=>D.rev.reduce((s,a)=>s+a.t[i],0);
+const revSel=i=>S.rv?D.rev.reduce((s,a)=>s+(a.code===S.rv?a.t[i]:0),0):revAt(i);
+const rvName=()=>D.rev.find(a=>a.code===S.rv).n;
+const active=i=>revAt(i)!==0||expBy(i)!==0;
+
+function kpis(){const idx=pick(),R=idx.reduce((s,i)=>s+revAt(i),0),E=idx.reduce((s,i)=>s+expBy(i),0),Nt=R-E;
+const act=idx.filter(active),loss=act.filter(i=>revAt(i)-expBy(i)<0).length;
+let k=[['الإيرادات',fm(R),'ريال سعودي',''],['المصروفات',fm(E),R?'تمثل '+Math.round(E/R*100)+'% من الإيرادات':'',''],
+['الصافي',fm(Nt),Nt>=0?'ربح':'خسارة',Nt>=0?'pos':'neg'],['هامش الصافي',N(R?(Nt/R*100).toFixed(1)+'%':'—'),'من الإيرادات',Nt>=0?'pos':'neg']];
+if(S.m===null)k.push(['أشهر خاسرة',N(loss+' / '+act.length),'خاسر من أصل الأشهر ذات النشاط',loss?'neg':'']);
+if(S.rv){const V=idx.reduce((s,i)=>s+revSel(i),0);k.push([rvName(),fm(V),R?(V/R*100).toFixed(1)+'% من الإيرادات':'',''])}
+if(S.cat||S.acc){const C=idx.reduce((s,i)=>s+expSel(i),0);k.push([selLbl(),fm(C),E?(C/E*100).toFixed(1)+'% من المصروفات':'',''])}
+$('kpis').innerHTML=k.map(([l,v,d,c])=>`<div class="kpi"><div class="l">${esc(l)}</div><div class="v ${c}">${v}</div><div class="d">${esc(d)}</div></div>`).join('')}
+
+const tip=$('tip');
+const yrHead=idx=>{let h='',k=0;while(k<idx.length){const y=TL[idx[k]].y;let n=0;while(k+n<idx.length&&TL[idx[k+n]].y===y)n++;h+=`<div class="yr${S.y==String(y)?" on":""}" data-yy="${y}" title="انقر لعرض سنة ${y} فقط" style="grid-column:span ${n}">${y}</div>`;k+=n}return h};
+const v2=v=>(v/1e6).toFixed(2);
+function main(){const idx=range(),R=idx.map(revSel),E=idx.map(expSel),Nn=idx.map(i=>revAt(i)-expBy(i));
+const mx=Math.max(...R,...E,1),sc=v=>Math.max(0,v)/mx*78;
+const cols=idx.map((t,k)=>{const em=!R[k]&&!E[k];
+return `<button class="col${S.m===t?' sel':''}" data-t="${t}" aria-label="${esc(TL[t].l)}"><div class="plot">
+<span class="b r" style="height:${sc(R[k])}%"></span><span class="b e" style="height:${sc(E[k])}%"></span>
+${em?'':(()=>{let pr=sc(R[k])*2.9+3,pe=sc(E[k])*2.9+3;if(Math.abs(pr-pe)<17){if(R[k]>=E[k])pr=pe+17;else pe=pr+17}return `<span class="bl r" style="bottom:${pr}px">${v2(R[k])}</span><span class="bl e" style="bottom:${pe}px">${v2(E[k])}</span>`})()}</div>
+<div class="mo">${esc(MN[TL[t].i])}</div><div class="net ${em?'':Nn[k]<0?'neg':'pos'}">${em?'—':v2(Nn[k])}</div></button>`}).join('');
+$('m1').style.setProperty('--n',idx.length);$('m1').classList.toggle('has',S.m!==null);$('m1').innerHTML=yrHead(idx)+cols;
+$('m1').querySelectorAll('.col').forEach(c=>{const t=+c.dataset.t;
+c.onmousemove=e=>{const rv=revAt(t),ex=expBy(t),ca=S.cat||S.acc?expSel(t):null,ra=S.rv?revSel(t):null;
+tip.innerHTML=`<b>${esc(TL[t].l)}</b><div><span>الإيرادات</span>${N(f0(rv))}</div>${ra!==null?`<div><span>${esc(rvName())}</span>${N(f0(ra))}</div>`:''}<div><span>المصروفات</span>${N(f0(ex))}</div>${ca!==null?`<div><span>${esc(selLbl())}</span>${N(f0(ca))}</div>`:''}<div><span>الصافي</span>${N(f0(rv-ex))}</div>`;
+const fb=$('c1').getBoundingClientRect();let x=e.clientX-fb.left+16;if(x+220>fb.width)x=e.clientX-fb.left-226;tip.style.left=Math.max(0,x)+'px';tip.style.top=(e.clientY-fb.top+16)+'px';tip.style.opacity=1};
+c.onmouseleave=()=>tip.style.opacity=0;c.onclick=()=>setM(t)});bindY($('m1'))}
+
+function cum(){const idx=range();let c=0;const v=idx.map(i=>c+=revAt(i)-expBy(i));
+const mx=Math.max(0,...v),mn=Math.min(0,...v),rg=(mx-mn)||1,z=(-mn)/rg*70+(mn<0?14:4),sc=q=>Math.abs(q)/rg*70;
+const pk=v.indexOf(mx),last=v.length-1;
+const cols=idx.map((t,k)=>{const q=v[k],h=sc(q),tag=k===last?'الحالي':(k===pk&&mx>0?'الأعلى':'');
+const lab=`<span class="lb${tag?' tg':''}" style="${q>=0?`bottom:calc(${z+h}% + 4px)`:`top:calc(${100-z+h}% + 4px)`}">${tag&&q>=0?`<small>${tag}</small><br>`:''}<b>${v2(q)}</b>${tag&&q<0?`<br><small>${tag}</small>`:''}</span>`;
+return `<div class="col cc${S.m===t?' sel':''}" data-t="${t}" title="${esc(TL[t].l)}"><div class="plot"><span class="zr" style="bottom:${z}%"></span><span class="b c ${q<0?'neg':''}${tag?' hi':''}" style="${q>=0?`bottom:${z}%`:`bottom:${z-h}%`};height:${h}%"></span>${lab}</div><div class="mo">${esc(MN[TL[t].i])}</div></div>`}).join('');
+$('m2').style.setProperty('--n',idx.length);$('m2').classList.toggle('has',S.m!==null);$('m2').innerHTML=yrHead(idx)+cols;$('m2').querySelectorAll('.cc').forEach(c=>c.onclick=()=>setM(+c.dataset.t));bindY($('m2'));
+$('cumsub').innerHTML='الرصيد المتراكم للصافي من '+esc(TL[idx[0]].l)+' حتى '+esc(TL[idx[last]].l)+': '+fm(v[last])+' ريال · القيم بالمليون'}
+
+function sankeyRev(box,idx){const W=Math.max(box.parentElement.clientWidth,560),sm=W<900,top0=30,nw=16,mR=sm?170:230,xm=sm?150:230,gap=12,MS=40;
+const acc=D.rev.filter(a=>a.code===S.rv),nm=acc[0].n,ms=idx.map(i=>({t:i,v:acc.reduce((s,a)=>s+a.t[i],0)}));
+const Rt=ms.filter(o=>o.v>0),neg=ms.filter(o=>o.v<0),T=Rt.reduce((s,o)=>s+o.v,0),Rall=idx.reduce((s,i)=>s+revAt(i),0);
+const back=`<button class="back" id="skb">رجوع للعرض الكامل ←</button>`;
+if(T<=0){box.innerHTML=`<p class="sub">لا توجد إيرادات لهذا الحساب في هذه الفترة</p>`+back;box.style.width='';box.style.minHeight='';$('skb').onclick=()=>{S.rv='';all()};return}
+const k=(Math.max(380,Rt.length*34)-gap*(Rt.length-1))/T,slot=o=>Math.max(o.v*k,MS),colH=Rt.reduce((s,o)=>s+slot(o),0)+gap*(Rt.length-1);
+const avail=Math.max(colH,T*k),H=top0+avail+20,xt=W-mR-nw;let y=top0+(avail-colH)/2;
+Rt.forEach(o=>{const s=slot(o);o.h=Math.max(1,o.v*k);o.y=y+(s-o.h)/2;y+=s+gap});
+const mh=T*k,my=top0+(avail-mh)/2;
+const band=(x1,a0,a1,x2,b0,b1)=>{const cx=(x1+x2)/2;return `M${x1},${a0}C${cx},${a0} ${cx},${b0} ${x2},${b0}L${x2},${b1}C${cx},${b1} ${cx},${a1} ${x1},${a1}Z`};
+let g='',cur=my;
+Rt.forEach(o=>{const h=o.v*k,on=S.m===o.t;g+=`<path class="lk ck" data-t="${o.t}" d="${band(xm+nw,cur,cur+h,xt,o.y,o.y+h)}" fill="var(--rev)" ${on?'style="fill-opacity:.75"':S.m!==null?'style="fill-opacity:.12"':''}><title>${esc(TL[o.t].l+': '+f0(o.v)+' ريال')}</title></path><rect class="ck" data-t="${o.t}" x="${xt}" y="${o.y}" width="${nw}" height="${o.h}" rx="2" fill="var(--rev)"/>`;cur+=h});
+g+=`<rect x="${xm}" y="${my}" width="${nw}" height="${mh}" rx="3" fill="#2563eb"/>`;
+const labs=Rt.map(o=>`<div class="sl rs ck${S.m===o.t?' on':''}" data-t="${o.t}" style="top:${o.y+o.h/2-18}px;left:${xt+nw+8}px;width:${mR-12}px"><b>${esc(TL[o.t].l)}</b><span>${o.v<1e5?N(f0(o.v))+' ريال':fm(o.v)} · ${N((o.v/T*100).toFixed(1)+'%')}</span></div>`).join('');
+const C=T+neg.reduce((s,o)=>s+o.v,0);
+const ml=`<div class="sl ls" style="left:0;width:${xm-12}px;top:${my+mh/2-70}px"><b style="font-size:17px;white-space:normal">${esc(nm)}</b><span>${fm(C)}</span><br><span style="white-space:normal;display:inline-block">${N(Rall?(C/Rall*100).toFixed(1)+'%':'—')} من إجمالي الإيرادات</span><br>${back}</div>`;
+box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`+labs+ml;box.style.width=W+'px';box.style.minHeight=H+'px';
+box.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>setM(+e.dataset.t));
+$('skb').onclick=()=>{S.rv='';all()};
+$('sksub').textContent=(S.y==='all'?'الفترة كاملة':'سنة '+S.y)+' · توزيع «'+nm+'» على الشهور'+(neg.length?' · قيود عكسية (بالسالب) بقيمة '+f0(-neg.reduce((s,o)=>s+o.v,0))+' ريال في '+neg.map(o=>TL[o.t].l).join('، '):'')+' · انقر على أي شهر لتصفية اللوحة عليه'}
+
+function sankeyCat(box,idx){const W=Math.max(box.parentElement.clientWidth,560),top0=30,nw=16,mR=W<900?190:260,xm=W<900?160:230,gap=12,MS=40;
+const accs=new Map();D.exp.filter(a=>a.c===S.cat).forEach(a=>{const v=idx.reduce((s,i)=>s+a.t[i],0);const o=accs.get(a.code)||{n:a.n,code:a.code,v:0};o.v+=v;accs.set(a.code,o)});
+const lst=[...accs.values()],Rt=lst.filter(o=>o.v>0).sort((a,b)=>b.v-a.v),neg=lst.filter(o=>o.v<0);
+const T=Rt.reduce((s,o)=>s+o.v,0),R=idx.reduce((s,i)=>s+revAt(i),0),E=idx.reduce((s,i)=>s+expBy(i),0);
+if(T<=0){box.innerHTML=`<p class="sub">لا توجد مصروفات لبند ${esc(S.cat)} في هذه الفترة</p><button class="back" id="skb">رجوع للعرض الكامل</button>`;box.style.width='';$('skb').onclick=()=>setCat(S.cat);return}
+const k=(Math.max(380,Rt.length*34)-gap*(Rt.length-1))/T,slot=o=>Math.max(o.v*k,MS),colH=Rt.reduce((s,o)=>s+slot(o),0)+gap*(Rt.length-1);
+const avail=Math.max(colH,T*k),H=top0+avail+20,xt=W-mR-nw;let y=top0+(avail-colH)/2;
+Rt.forEach(o=>{const s=slot(o);o.h=Math.max(1,o.v*k);o.y=y+(s-o.h)/2;y+=s+gap});
+const mh=T*k,my=top0+(avail-mh)/2;
+const band=(x1,a0,a1,x2,b0,b1)=>{const cx=(x1+x2)/2;return `M${x1},${a0}C${cx},${a0} ${cx},${b0} ${x2},${b0}L${x2},${b1}C${cx},${b1} ${cx},${a1} ${x1},${a1}Z`};
+let g='',cur=my;
+Rt.forEach(o=>{const h=o.v*k,on=S.acc===o.code;g+=`<path data-k="R:${esc(o.n)}" class="lk ck" data-a="${esc(o.code)}" d="${band(xm+nw,cur,cur+h,xt,o.y,o.y+h)}" fill="var(--exp)" ${on?'style="fill-opacity:.75"':S.acc?'style="fill-opacity:.12"':''}><title>${esc(o.n+': '+f0(o.v)+' ريال')}</title></path><rect data-k="N:${esc(o.n)}" class="ck" data-a="${esc(o.code)}" x="${xt}" y="${o.y}" width="${nw}" height="${o.h}" rx="2" fill="var(--exp)"/>`;cur+=h});
+g+=`<rect data-k="MID" x="${xm}" y="${my}" width="${nw}" height="${mh}" rx="3" fill="#1e293b"/>`;
+const pc=v=>v/T*100,ps=p=>p<.1?p.toFixed(3)+'%':p.toFixed(1)+'%';
+const labs=Rt.map(o=>`<div data-k="T:${esc(o.n)}" class="sl rs ck${S.acc===o.code?' on':''}" data-a="${esc(o.code)}" style="top:${o.y+o.h/2-18}px;left:${xt+nw+8}px;width:${mR-12}px"><b>${esc(o.n)}</b><span>${o.v<1e5?N(f0(o.v))+' ريال':fm(o.v)} · ${N(ps(pc(o.v)))} من البند</span></div>`).join('');
+const C=T-neg.reduce((s,o)=>s-o.v,0);
+const ml=`<div data-k="TM" class="sl ls ck cx" title="انقر لإلغاء تصفية البند" style="left:0;width:${xm-12}px;top:${my+mh/2-60}px"><b style="font-size:18px">${esc(S.cat)}</b><span>${fm(C)}</span><br><span style="white-space:normal;display:inline-block">${N(R?(C/R*100).toFixed(1)+'%':'—')} من الإيرادات · ${N(E?(C/E*100).toFixed(1)+'%':'—')} من المصروفات</span><br><button class="back" id="skb">رجوع للعرض الكامل ←</button></div>`;
+box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`+labs+ml;box.style.width=W+'px';box.style.minHeight=H+'px';
+box.querySelectorAll('[data-a]').forEach(e=>e.onclick=()=>{S.acc=S.acc===e.dataset.a?'':e.dataset.a;all()});
+$('skb').onclick=e=>{e.stopPropagation();S.cat='';S.acc='';$('cat').value='';all()};box.querySelector('.cx').onclick=()=>{S.cat='';S.acc='';$('cat').value='';all()};
+$('sksub').textContent=(S.m!==null?TL[S.m].l:S.y==='all'?'الفترة كاملة':'سنة '+S.y)+' · تفصيل بند «'+S.cat+'» حسب الحسابات ('+Rt.length+' حساب)'+(neg.length?' · تسويات بالسالب بقيمة '+f0(-neg.reduce((s,o)=>s+o.v,0))+' ريال':'')+' · انقر على أي حساب لتصفية اللوحة عليه'}
+
+
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function morph(box,render){const old={};if(!RM)box.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;if(e.tagName==='path')old[k]={d:e.getAttribute('d')};else if(e.tagName==='rect')old[k]={y:+e.getAttribute('y'),h:+e.getAttribute('height')};else old[k]={top:parseFloat(e.style.top)}});
+const h0=box.offsetHeight;render();if(RM||!Object.keys(old).length)return;
+const h1=box.offsetHeight;if(h0&&h1&&h0!==h1){box.style.transition='none';box.style.height=h0+'px';box.offsetHeight;box.style.transition='height .45s cubic-bezier(.2,.7,.2,1)';box.style.height=h1+'px';setTimeout(()=>{box.style.height='';box.style.transition=''},480)}
+const job=[],num=/-?\d+(?:\.\d+)?/g;
+box.querySelectorAll('[data-k]').forEach(e=>{const o=old[e.dataset.k];
+if(!o){e.classList.add('fin');return}
+if(e.tagName==='path'){const d1=e.getAttribute('d'),a=(o.d.match(num)||[]).map(Number),b=(d1.match(num)||[]).map(Number);if(a.length!==b.length){e.classList.add('fin');return}const parts=d1.split(num);job.push(p=>e.setAttribute('d',parts.map((s,i)=>i<b.length?s+(a[i]+(b[i]-a[i])*p).toFixed(1):s).join('')));}
+else if(e.tagName==='rect'){const y1=+e.getAttribute('y'),hh=+e.getAttribute('height');job.push(p=>{e.setAttribute('y',o.y+(y1-o.y)*p);e.setAttribute('height',Math.max(0,o.h+(hh-o.h)*p))})}
+else{const t1=parseFloat(e.style.top);if(!isNaN(o.top)&&!isNaN(t1))job.push(p=>{e.style.top=(o.top+(t1-o.top)*p)+'px'})}});
+const T0=performance.now(),D=480,ease=x=>1-Math.pow(1-x,3);job.forEach(f=>f(0));
+const step=n=>{const p=Math.min(1,(n-T0)/D),q=ease(p);job.forEach(f=>f(q));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+let anchor=null,anchorTop=0;document.addEventListener('click',e=>{const c=e.target.closest('.card');if(c){anchor=c;anchorTop=c.getBoundingClientRect().top}},true);
+function keepAnchor(){if(anchor&&document.contains(anchor)){const d=anchor.getBoundingClientRect().top-anchorTop;if(Math.abs(d)>1)window.scrollBy(0,d)}anchor=null}
+function sankey(){morph($('sk'),sankeyInner)}
+function sankeyInner(){const box=$('sk');if(S.cat){sankeyCat(box,pick());return}box.style.minHeight='';const W=Math.max(box.parentElement.clientWidth,560);let H=700;const top0=66,bot0=10,nw=14,mR=W<900?150:190,mL=W<900?150:205,gap=12,idx=pick();
+const L=[],Rt=[];let R=0,E=0;
+const ra=new Map(),rc=new Map(),byP=S.p==='all'&&!S.rv;D.rev.forEach(a=>{const v=idx.reduce((s,i)=>s+a.t[i],0),key=byP?'إيرادات '+PN[a.p]:a.n;ra.set(key,(ra.get(key)||0)+v);rc.set(key,byP?'P:'+a.p:a.code)});
+ra.forEach((v,n)=>{R+=v;if(v>0)L.push({n,v,t:'r',r:rc.get(n)});else if(v<0)Rt.push({n:n+' (عكس)',v:-v,t:'x'})});
+const ex=[];cats.forEach(c=>{const v=idx.reduce((s,i)=>s+expBy(i,c),0);E+=v;if(v>0)ex.push({n:c,v,t:'e',c});else if(v<0)L.push({n:c+' (تسوية)',v:-v,t:'x'})});
+const ep=ex.reduce((s,o)=>s+o.v,0);ex.sort((a,b)=>b.v-a.v);const big=ex,small=[];
+Rt.unshift(...big);if(small.length)Rt.push({n:'بنود أخرى ('+small.length+')',v:small.reduce((s,o)=>s+o.v,0),t:'e',m:small.map(o=>o.n).join('، ')});
+const net=R-E;if(net>0)Rt.push({n:'صافي الربح',v:net,t:'p'});else if(net<0)Rt.push({n:'العجز (خسارة)',v:-net,t:'l',inf:1});
+let share=1,V=R;if(S.rv){const rp=L.filter(o=>o.t==='r').reduce((s,o)=>s+o.v,0),sel=L.find(o=>o.r===S.rv);V=sel?sel.v:0;share=rp?V/rp:0;
+for(let i=L.length-1;i>=0;i--){const o=L[i];if(o.t==='r'&&o.r!==S.rv)L.splice(i,1);else if(o.r!==S.rv)o.v*=share}Rt.forEach(o=>o.v*=share);for(let i=Rt.length-1;i>=0;i--)if(Rt[i].v<=0)Rt.splice(i,1)}
+L.sort((a,b)=>(a.t==='l')-(b.t==='l')||b.v-a.v);
+const inf=Rt.filter(o=>o.inf).reduce((s,o)=>s+o.v,0),Lsum=L.reduce((s,o)=>s+o.v,0);const T=Math.max(Lsum+inf,Rt.reduce((s,o)=>s+(o.inf?0:o.v),0));
+if(T<=0){box.innerHTML='<p class="sub">لا توجد حركة في هذه الفترة</p>';return}
+const MS=38,base0=560,k=(base0-gap*(Math.max(L.length,Rt.length)-1))/T;const slot=o=>Math.max(o.v*k,MS);const colH=arr=>arr.reduce((s,o)=>s+slot(o),0)+gap*(arr.length-1);
+const avail=Math.max(colH(L),colH(Rt),T*k);H=top0+avail+bot0;
+const place=(arr,x)=>{let y=top0+(avail-colH(arr))/2;arr.forEach(o=>{const s=slot(o);o.x=x;o.h=Math.max(1,o.v*k);o.y=y+(s-o.h)/2;y+=s+gap})};
+const xs=mL,xm=W/2-nw/2,xt=W-mR-nw;place(L,xs);place(Rt,xt);
+const mh=T*k,my=top0+(avail-mh)/2;
+const col={r:'var(--rev)',p:'var(--rev)',e:'var(--exp)',l:'var(--exp)',x:'var(--mute)'};
+const base=S.rv?(V||T):R>0?R:T,pc=v=>(v/base*100).toFixed(1)+'%';
+const band=(x1,a0,a1,x2,b0,b1)=>{const cx=(x1+x2)/2;return `M${x1},${a0}C${cx},${a0} ${cx},${b0} ${x2},${b0}L${x2},${b1}C${cx},${b1} ${cx},${a1} ${x1},${a1}Z`};
+let g='',cur=my;
+L.forEach(o=>{const h=o.v*k;g+=`<path data-k="L:${esc(o.n)}" class="lk${o.r?' ck':''}" ${o.r?`data-r="${esc(o.r)}"`:''} d="${band(xs+nw,o.y,o.y+h,xm,cur,cur+h)}" fill="${col[o.t]}"><title>${esc(o.n+' ← '+f0(o.v)+' ريال')}</title></path>`;cur+=h});
+let gp=my+Lsum*k;Rt.filter(o=>o.inf).forEach(o=>{const h=o.v*k;g+=`<path data-k="R:${esc(o.n)}" class="lk ck def" data-nf="loss" d="${band(xt,o.y,o.y+h,xm,gp,gp+h)}" fill="url(#hatch)"><title>${esc('العجز (خسارة): الجزء من المصروفات غير المغطى بالإيرادات — '+f0(o.v)+' ريال')}</title></path>`;gp+=h});
+cur=my;Rt.filter(o=>!o.inf).forEach(o=>{const h=o.v*k;g+=`<path data-k="R:${esc(o.n)}" class="lk${o.c?' ck':''}" ${o.c?`data-c="${esc(o.c)}"`:''} d="${band(xm+nw,cur,cur+h,xt,o.y,o.y+h)}" fill="${col[o.t]}" ${S.cat&&o.c===S.cat?'style="fill-opacity:.7"':''}><title>${esc(o.n+': '+f0(o.v)+' ريال'+(o.m?' — '+o.m:''))}</title></path>`;cur+=h});
+[...L,...Rt].forEach(o=>g+=`<rect data-k="N:${esc(o.n)}" ${o.r?`class="ck" data-r="${esc(o.r)}"`:o.c?`class="ck" data-c="${esc(o.c)}"`:o.t==='l'||o.t==='p'?`class="ck" data-nf="${o.t==='l'?'loss':'profit'}"`:''} x="${o.x}" y="${o.y}" width="${nw}" height="${o.h}" rx="2" fill="${col[o.t]}"/>`);
+g+=`<rect data-k="MID" x="${xm}" y="${my}" width="${nw}" height="${mh}" rx="2" fill="var(--ink)"/>`;
+const lab=(arr,side)=>{const ps=arr.map(o=>o.y+o.h/2);
+return arr.map((o,i)=>`<div data-k="T:${esc(o.n)}" class="sl ${side}${o.c||o.r||o.t==='l'||o.t==='p'?' ck':''}${(o.t==='l'&&S.nf==='loss')||(o.t==='p'&&S.nf==='profit')?' on':''}" ${o.c?`data-c="${esc(o.c)}"`:o.r?`data-r="${esc(o.r)}"`:o.t==='l'||o.t==='p'?`data-nf="${o.t==='l'?'loss':'profit'}" title="انقر لعرض ${o.t==='l'?'الأشهر الخاسرة':'الأشهر الرابحة'} فقط"`:''} style="top:${ps[i]-18}px;${side==='rs'?`left:${arr[0].x+nw+8}px;width:${mR-12}px`:`left:0;width:${arr[0].x-8}px`}"><b class="${o.t==='p'?'pos':o.t==='l'?'neg':''}"${o.m?` title="${esc(o.m)}"`:''}>${esc(o.n)}</b><span>${o.v<1e5?N(f0(o.v))+' ريال':fm(o.v)} · ${N(o.v/base*100<.1?(o.v/base*100).toFixed(3)+'%':pc(o.v))}</span></div>`).join('')};
+const ml=`<div data-k="TM" class="sl ms" style="left:${xm-110}px;width:${220+nw}px;top:${my-(net<0&&!S.rv?68:50)}px"><b>${S.rv?'حصة الإيراد المختار':net<0?'إجمالي المصروفات':'إجمالي الإيرادات'}</b><span>${fm(S.rv||net<0?T:R)}</span>${net<0?'<span style="display:block;font-size:12px;color:#e11d48">الإيرادات لا تغطي المصروفات</span>':''}</div>`+(S.rv?'<button class="back" id="skb" style="position:absolute;top:0;left:0;margin:0">رجوع للعرض الكامل ←</button>':'');
+box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fecdd3"/><rect width="3.5" height="8" fill="#e11d48" opacity=".55"/></pattern></defs>${g}</svg>`+lab(L,'ls')+lab(Rt,'rs')+ml;box.style.width=W+'px';
+box.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>setCat(e.dataset.c));box.querySelectorAll('[data-nf]').forEach(e=>e.onclick=()=>{S.nf=S.nf===e.dataset.nf?'':e.dataset.nf;S.m=null;all()});box.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{const r=e.dataset.r;if(r.startsWith('P:')){S.p=r.slice(2)}else S.rv=S.rv===r?'':r;all()});box.querySelector('.ms').onclick=()=>{S.cat='';S.acc='';S.rv='';S.m=null;$('cat').value='';all()};
+$('sksub').textContent=(S.m!==null?TL[S.m].l:S.y==='all'?'الفترة كاملة':'سنة '+S.y)+(S.rv?' · «'+rvName()+'» يمثل '+(share*100).toFixed(1)+'% من الإيرادات، والمصروفات موزعة عليه بنفس النسبة (توزيع تقديري، لأن المصروفات غير مربوطة بحساب إيراد بعينه)':' · النسب من إجمالي الإيرادات · انقر على أي إيراد أو بند مصروف لتصفية اللوحة');const sb=$('skb');if(sb)sb.onclick=e=>{e.stopPropagation();S.rv='';all()}}
+
+function bars(){const idx=pick(),tot=idx.reduce((s,i)=>s+expBy(i),0);
+const rows=cats.map(c=>({c,v:idx.reduce((s,i)=>s+expBy(i,c),0),a:range().filter(i=>TL[i].y===2025).reduce((s,i)=>s+expBy(i,c),0),b:range().filter(i=>TL[i].y===2026).reduce((s,i)=>s+expBy(i,c),0)})).filter(r=>r.v!==0).sort((p,q)=>q.v-p.v);
+const mx=Math.max(...rows.map(r=>r.v),1);
+$('barsub').textContent=(S.m!==null?TL[S.m].l:S.y==='all'?'الفترة كاملة':'سنة '+S.y)+' · انقر على البند لتصفية الجدول';
+$('bars').innerHTML=rows.map(r=>`<button class="bar" data-c="${esc(r.c)}" aria-pressed="${S.cat===r.c}"><span class="t" title="${esc(r.c)}">${esc(r.c)}${S.y==='all'&&S.m===null?`<small>2025: ${fm(r.a)} · 2026: ${fm(r.b)}</small>`:''}</span><span class="track"><span style="width:${Math.max(0,r.v/mx*100)}%;background:var(--exp)"></span></span><span class="n">${(fm(r.v))}<small>${N(tot?(r.v/tot*100).toFixed(1)+'%':'')}</small></span></button>`).join('')||'<p class="sub">لا توجد مصروفات في هذا الشهر</p>';
+$('bars').querySelectorAll('.bar').forEach(b=>b.onclick=()=>setCat(b.dataset.c))}
+
+function years(){const Y=y=>{const id=TL.map((_,i)=>i).filter(i=>TL[i].y===y),ac=id.filter(active).length,R=id.reduce((s,i)=>s+revAt(i),0),E=id.reduce((s,i)=>s+expBy(i),0);return{R,E,N:R-E,ac}};
+const a=Y(2025),b=Y(2026),ch=(p,q)=>p?((q-p)/Math.abs(p)*100).toFixed(0)+'%':'—';
+const rw=(l,p,q,cls)=>`<tr><td>${l}</td><td class="r ${cls?cls(p):''}">${(fm(p))}</td><td class="r ${cls?cls(q):''}">${(fm(q))}</td><td class="r">${N(ch(p,q))}</td></tr>`,sg=v=>v<0?'neg':'pos';
+$('yt').innerHTML=`<thead><tr><th>البند</th><th class="r yh" data-yy="2025">2025</th><th class="r yh" data-yy="2026">2026</th><th class="r">التغير</th></tr></thead><tbody>${rw('الإيرادات',a.R,b.R)}${rw('المصروفات',a.E,b.E)}${rw('الصافي',a.N,b.N,sg)}${rw('متوسط الإيراد الشهري',a.R/a.ac,b.R/b.ac)}${rw('متوسط المصروف الشهري',a.E/a.ac,b.E/b.ac)}</tbody><tfoot><tr><td>الصافي للفترة كاملة</td><td class="r ${sg(a.N+b.N)}" colspan="3">${N(f0(a.N+b.N))} ريال</td></tr></tfoot>`;
+const ids=y=>TL.map((_,i)=>i).filter(i=>TL[i].y===y),cy=(c,y)=>ids(y).reduce((s,i)=>s+expBy(i,c),0),et=a.E+b.E;
+const L=[],yl=(y,o)=>`${y}: إيرادات ${fm(o.R)} ومصروفات ${fm(o.E)}، والصافي <b class="${o.N<0?'neg':'pos'}">${o.N<0?'خسارة':'ربح'} ${fm(Math.abs(o.N))}</b>`;
+L.push(yl(2025,a)+'.');L.push(yl(2026,b)+(a.E?` (المصروفات ${b.E>=a.E?'ارتفعت':'انخفضت'} ${N(Math.abs((b.E-a.E)/a.E*100).toFixed(0)+'%')}).`:'.'));
+if(S.p==='all'){const pn=p=>{const r=D0.rev.filter(x=>x.p===p).reduce((s,x)=>s+x.t.reduce((q,v)=>q+v,0),0),e=D0.exp.filter(x=>x.p===p).reduce((s,x)=>s+x.t.reduce((q,v)=>q+v,0),0);return r-e};const h=pn('hb'),s2=pn('as');L.push(`على مستوى المشاريع: هيونداي بوند <b class="${h<0?'neg':'pos'}">${h<0?'خسارة':'ربح'} ${fm(Math.abs(h))}</b>، وأعمال الأسفلت <b class="${s2<0?'neg':'pos'}">${s2<0?'خسارة':'ربح'} ${fm(Math.abs(s2))}</b>.`)}
+const ct=cats.map(c=>({c,v:cy(c,2025)+cy(c,2026),a:cy(c,2025),b:cy(c,2026)})).sort((p,q)=>q.v-p.v);
+if(ct[0]&&et)L.push(`أكبر بند مصروف: «${esc(ct[0].c)}» بقيمة ${fm(ct[0].v)} أي ${N((ct[0].v/et*100).toFixed(0)+'%')} من إجمالي المصروفات${ct[1]?`، يليه «${esc(ct[1].c)}» ${N((ct[1].v/et*100).toFixed(0)+'%')}`:''}.`);
+const gr=ct.filter(o=>o.a>et*.005&&o.b>0).map(o=>({...o,r:o.b/o.a})).sort((p,q)=>q.r-p.r)[0];
+if(gr&&gr.r>1.2)L.push(`أسرع البنود نمواً: «${esc(gr.c)}» من ${fm(gr.a)} في 2025 إلى ${fm(gr.b)} في 2026 (${N(gr.r.toFixed(1)+'×')}).`);
+const act=TL.map((_,i)=>i).filter(active);
+if(act.length){const nt=i=>revAt(i)-expBy(i),w=act.reduce((x,i)=>nt(i)<nt(x)?i:x,act[0]),bst=act.reduce((x,i)=>nt(i)>nt(x)?i:x,act[0]);
+const top=D.exp.map(x=>({n:x.n,v:x.t[w]})).sort((p,q)=>q.v-p.v)[0];
+if(nt(w)<0)L.push(`أسوأ شهر: ${esc(TL[w].l)} بخسارة ${fm(Math.abs(nt(w)))}${top&&top.v>0?`، وأكبر حساب فيه «${esc(top.n)}» ${fm(top.v)}`:''}.`);
+if(nt(bst)>0)L.push(`أفضل شهر: ${esc(TL[bst].l)} بصافي ربح ${fm(nt(bst))}.`)}
+L.push('بيانات نوفمبر 2026 حتى 29 نوفمبر فقط، وقد لا تكون كل قيود الشهر مسجلة بعد.');
+$('ins').innerHTML=L.map(t=>`<li>${t}</li>`).join('')}
+
+function heat(){const idx=range(),rows=cats.map(c=>({c,v:idx.map(i=>expBy(i,c))})).sort((p,q)=>q.v.reduce((s,x)=>s+x,0)-p.v.reduce((s,x)=>s+x,0));
+const mx=Math.max(...rows.flatMap(r=>r.v),1);let yh='',k=0;while(k<idx.length){const y=TL[idx[k]].y;let n=0;while(k+n<idx.length&&TL[idx[k+n]].y===y)n++;yh+=`<th colspan="${n}" class="hy" data-yy="${y}">${y}</th>`;k+=n}
+const tc=idx.map(i=>expBy(i));
+$('heat').innerHTML=`<thead><tr><th rowspan="2" class="c"></th>${yh}<th rowspan="2" class="ht">الإجمالي</th></tr><tr>${idx.map(i=>`<th class="hm${S.m===i?' on':''}" data-t="${i}">${esc(MN[TL[i].i])}</th>`).join('')}</tr></thead><tbody>`+rows.map(r=>`<tr${S.cat&&S.cat!==r.c?' style="opacity:.35"':''}><td class="c" data-c="${esc(r.c)}">${esc(r.c)}</td>${r.v.map((v,k)=>{const a=v>0?Math.max(.06,Math.sqrt(v/mx)):0,dk=a>.55;return `<td data-c="${esc(r.c)}" data-t="${idx[k]}" title="${esc(r.c+' · '+TL[idx[k]].l+': '+f0(v))}" style="background:${v>0?`color-mix(in srgb,var(--exp) ${Math.round(a*100)}%,transparent)`:v<0?'var(--revs)':'var(--panel)'};color:${dk?'#fff':'var(--ink)'};${S.m===idx[k]?'outline:2.5px solid #1e3a8a;outline-offset:-1px;font-weight:800':S.m!==null?'opacity:.3':''}">${v?N(f0(v)):''}</td>`}).join('')}<td class="num tt">${f0(r.v.reduce((s,x)=>s+x,0))}</td></tr>`).join('')+`</tbody><tfoot><tr><td class="c">إجمالي الشهر</td>${tc.map(v=>`<td class="num tt">${v?f0(v):''}</td>`).join('')}<td class="num tt">${f0(tc.reduce((s,x)=>s+x,0))}</td></tr></tfoot>`;const hb=$('heat');hb.querySelectorAll('td[data-t]').forEach(c=>c.onclick=()=>{const tt=+c.dataset.t,cc=c.dataset.c;if(S.m===tt&&S.cat===cc&&!S.acc){S.m=null;S.cat=''}else{S.m=tt;S.cat=cc;S.acc=''}$('cat').value=S.cat;all()});hb.querySelectorAll('td.c[data-c]').forEach(c=>c.onclick=()=>setCat(c.dataset.c));hb.querySelectorAll('th[data-t]').forEach(c=>c.onclick=()=>setM(+c.dataset.t));bindY(hb)}
+function table(){const idx=pick(),r25=range().filter(i=>TL[i].y===2025),r26=range().filter(i=>TL[i].y===2026),q=S.q.trim();
+const map=new Map();D.exp.forEach(a=>{const k=a.code;if(!map.has(k))map.set(k,{code:k,n:a.n,c:a.c,t:Array(TL.length).fill(0)});const o=map.get(k);a.t.forEach((v,i)=>o.t[i]+=v)});
+let rows=[...map.values()].map(o=>({...o,v:idx.reduce((s,i)=>s+o.t[i],0),a:r25.reduce((s,i)=>s+o.t[i],0),b:r26.reduce((s,i)=>s+o.t[i],0)}))
+.filter(o=>(!S.cat||o.c===S.cat)&&(!q||o.n.includes(q)||o.code.includes(q))&&(o.v||o.a||o.b));
+const tot=rows.reduce((s,o)=>s+o.v,0),allE=idx.reduce((s,i)=>s+expBy(i),0);
+rows.sort((p,r)=>{const k=S.sk;return (typeof p[k]==='string'?p[k].localeCompare(r[k],'ar'):p[k]-r[k])*S.sd});
+const two=S.y==='all'&&S.m===null;
+const H=[['code','الرقم'],['n','الحساب'],['c','وصف الحساب'],['v',S.m!==null?TL[S.m].l:'قيمة الفترة'],['s','الحصة']].concat(two?[['a','2025'],['b','2026'],['g','التغير']]:[]);
+$('tsub').textContent=rows.length+' حساب'+(S.cat?' · '+S.cat:'')+' · المجموع '+f0(tot)+' ريال';
+$('tb').innerHTML=`<thead><tr>${H.map(([k,l])=>`<th ${['v','s','a','b','g'].includes(k)?'class="r"':''} ${'s g'.includes(k)?'':`data-k="${k}"`}>${esc(l)}${S.sk===k?(S.sd<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>`+
+rows.map(o=>`<tr class="ar${S.acc===o.code?' sel':''}" data-code="${esc(o.code)}" data-c="${esc(o.c)}"><td class="num">${esc(o.code)}</td><td>${esc(o.n)}</td><td>${esc(o.c)}</td><td class="r">${N(f0(o.v))}</td><td class="r">${N(allE?(o.v/allE*100).toFixed(1)+'%':'')}</td>${two?`<td class="r">${N(f0(o.a))}</td><td class="r">${N(f0(o.b))}</td><td class="r ${o.b>o.a?'neg':'pos'}">${N(o.a>0?((o.b-o.a)/o.a*100).toFixed(0)+'%':o.b?'جديد':'—')}</td>`:''}</tr>`).join('')+
+`</tbody><tfoot><tr><td></td><td>المجموع</td><td></td><td class="r">${N(f0(tot))}</td><td class="r">${N(allE?(tot/allE*100).toFixed(1)+'%':'')}</td>${two?`<td class="r">${N(f0(rows.reduce((s,o)=>s+o.a,0)))}</td><td class="r">${N(f0(rows.reduce((s,o)=>s+o.b,0)))}</td><td></td>`:''}</tr></tfoot>`;
+$('tb').querySelectorAll('tr.ar').forEach(r=>r.onclick=()=>{if(S.acc===r.dataset.code){S.acc='';S.cat=S.pc||'';$('cat').value=S.cat}else{if(!S.acc)S.pc=S.cat;S.acc=r.dataset.code;S.cat=r.dataset.c;$('cat').value=S.cat}all()});
+$('tb').querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;S.sd=S.sk===k?-S.sd:-1;S.sk=k;table()});
+const rv=new Map();D.rev.forEach(a=>{if(!rv.has(a.code))rv.set(a.code,{code:a.code,n:a.n,t:Array(TL.length).fill(0)});a.t.forEach((v,i)=>rv.get(a.code).t[i]+=v)});
+const rr=[...rv.values()],R=idx.reduce((s,i)=>s+revAt(i),0);
+$('rt').innerHTML=`<thead><tr><th>الرقم</th><th>الحساب</th><th class="r">${S.m!==null?esc(TL[S.m].l):'قيمة الفترة'}</th><th class="r">الحصة</th><th class="r">2025</th><th class="r">2026</th></tr></thead><tbody>`+rr.map(o=>{const v=idx.reduce((s,i)=>s+o.t[i],0);return `<tr class="rr${S.rv===o.code?' sel':''}" data-r="${esc(o.code)}"><td class="num">${esc(o.code)}</td><td>${esc(o.n)}</td><td class="r">${N(f0(v))}</td><td class="r">${N(R?(v/R*100).toFixed(1)+'%':'')}</td><td class="r">${N(f0(r25.reduce((s,i)=>s+o.t[i],0)))}</td><td class="r">${N(f0(r26.reduce((s,i)=>s+o.t[i],0)))}</td></tr>`}).join('')+'</tbody>';$('rt').querySelectorAll('tr.rr').forEach(r=>r.onclick=()=>{S.rv=S.rv===r.dataset.r?'':r.dataset.r;all()})}
+
+function all(){applyP();if(S.m!==null&&!range().includes(S.m))S.m=null;
+$('lgc').textContent=S.cat||S.acc?'('+selLbl()+')':'';
+const ch=[];if(S.m!==null)ch.push(['m','الشهر: '+TL[S.m].l]);if(S.cat)ch.push(['c','البند: '+S.cat]);if(S.acc)ch.push(['a','الحساب: '+accOf(S.acc).n]);if(S.rv)ch.push(['r','الإيراد: '+rvName()]);if(S.nf)ch.push(['n',S.nf==='loss'?'الأشهر الخاسرة فقط':'الأشهر الرابحة فقط']);
+$('flt').innerHTML=ch.map(([k,l])=>`<span class="chip on">${esc(l)}<button data-x="${k}" aria-label="إلغاء">×</button></span>`).join('')+(ch.length>1||(ch.length&&(S.y!=='all'||S.p!=='all'))?'<button class="clr" data-x="all">مسح كل الفلاتر</button>':'');
+$('flt').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x;if(x==='m'||x==='all')S.m=null;if(x==='c'||x==='all'){S.cat='';S.acc=''}if(x==='a')S.acc='';if(x==='r'||x==='all')S.rv='';if(x==='n'||x==='all')S.nf='';if(x==='all'){S.y='all';S.p='all'}$('cat').value=S.cat;all()});
+document.querySelectorAll('#yr button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y===S.y));
+kpis();main();cum();sankey();bars();heat();table();years();bindY($('yt'));keepAnchor()}
+document.querySelectorAll('#yr button').forEach(b=>b.onclick=()=>{S.y=S.y===b.dataset.y?'all':b.dataset.y;all()});
+$('cat').onchange=e=>{S.cat=e.target.value;S.acc='';all()};$('q').oninput=e=>{S.q=e.target.value;table()};
+
+document.querySelectorAll('#pj button').forEach(b=>b.onclick=()=>{S.p=S.p===b.dataset.p?'all':b.dataset.p;all()});
+all();
+{const ph=$('ctlph'),ctl=$('ctl'),fb=$('fbar');let fl=false;
+const set=f=>{if(f===fl)return;fl=f;if(f){ph.style.height=ph.offsetHeight+'px';fb.appendChild(ctl);fb.classList.add('on');fb.removeAttribute('aria-hidden')}else{ph.appendChild(ctl);ph.style.height='';fb.classList.remove('on');fb.setAttribute('aria-hidden','true')}};
+const io=new IntersectionObserver(es=>es.forEach(e=>set(!e.isIntersecting&&e.boundingClientRect.top<0)),{threshold:0});io.observe(ph);}
+const ro2=new ResizeObserver(()=>{const w=$('sk').parentElement.clientWidth;if(Math.abs(w-(ro2.w||0))>4){ro2.w=w;$('sk').style.width='';sankey()}});ro2.observe($('sk').parentElement);
+}
+</script>
+</body>
+</html>
